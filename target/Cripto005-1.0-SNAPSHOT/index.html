@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Login con Fetch</title>
+
+    <!-- jQuery solo para manejar el DOM -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <!-- Librería SHA-256 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<input type="text" id="usuario" placeholder="Usuario"><br><br>
+<input type="password" id="password" placeholder="Contraseña"><br><br>
+
+<button onclick="login()">Ingresar</button>
+
+<div id="resultado"></div>
+
+<script>
+async function login(){
+
+    let usuario = $("#usuario").val();
+    let password = $("#password").val();
+
+    // 🔐 Aplicar SHA-256
+    let hash = CryptoJS.SHA256(password).toString();
+
+    console.log("Hash generado:", hash);
+
+    try {
+
+        let response = await fetch("http://localhost:8089/api/usuarios/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                logiUsua: usuario,
+                passUsua: hash   // 👈 se envía el hash
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error("Error HTTP: " + response.status);
+        }
+
+        let data = await response.json();
+
+        console.log("Respuesta:", data);
+
+        // Mostrar resultado
+        $("#resultado").html("Bienvenido: " + data.logiUsua);
+
+    } catch (error) {
+        console.error("Error:", error);
+        $("#resultado").html("Error en login");
+    }
+}
+</script>
+
+</body>
+</html>
